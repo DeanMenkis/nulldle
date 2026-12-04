@@ -26,7 +26,8 @@
   h1 { margin:0; font:700 28px/1 ui-serif, Georgia, serif; letter-spacing:.5px; }
   h1 span { color:var(--acc); }
   .num { color:var(--dim); font:14px ui-monospace, monospace; }
-  header button { background:none; border:1px solid var(--line); color:var(--fg); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px; }
+  header .about { display:flex; align-items:center; justify-content:center; border:1px solid var(--line); color:var(--fg); width:34px; height:34px; border-radius:50%; font-size:16px; text-decoration:none; }
+  header .about:hover { border-color:var(--acc); color:var(--acc); }
   main { width:100%; max-width:520px; padding:28px 20px 40px; display:flex; flex-direction:column; align-items:center; gap:22px; }
   .prompt { color:var(--dim); text-align:center; margin:0; }
   .prompt b { color:var(--fg); font-weight:600; }
@@ -62,12 +63,6 @@
   .share { background:none; border:1px solid var(--acc); color:var(--acc); border-radius:999px; padding:9px 24px; font:600 15px inherit; cursor:pointer; }
   .next { font:13px ui-monospace, monospace; color:var(--dim); margin-top:12px; }
 
-  dialog { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:14px; max-width:420px; padding:22px 24px; }
-  dialog::backdrop { background:rgba(0,0,0,.6); }
-  dialog h2 { margin:0 0 8px; font:700 22px ui-serif, Georgia, serif; }
-  dialog p, dialog li { color:#c9c9cd; font-size:15px; }
-  dialog ul { padding-left:18px; }
-  dialog button { margin-top:6px; background:var(--acc); color:#111; border:none; border-radius:999px; padding:8px 22px; font-weight:600; cursor:pointer; }
   footer { margin-top:auto; padding:24px 20px 28px; font-size:13px; color:var(--dim); }
   footer a { color:var(--dim); text-decoration:none; border-bottom:1px solid var(--line); }
   footer a:hover { color:var(--acc); border-color:var(--acc); }
@@ -78,11 +73,11 @@
 <body>
 <header>
   <div><h1>Null<span>dle</span></h1><div class="num" id="num"></div></div>
-  <button id="helpBtn" aria-label="How to play">?</button>
+  <a class="about" href="about.html" aria-label="About and how to play">?</a>
 </header>
 
 <main>
-  <p class="prompt">Find a nonzero <b>x</b> with <b>A x = 0</b>. One guess.</p>
+  <p class="prompt">Find a nonzero <b>x</b> with <b>A x = 0</b>. One guess.<span id="hint"></span></p>
 
   <div class="eq">
     <div class="br mat" id="mat"></div>
@@ -106,20 +101,6 @@
     <div class="next" id="next"></div>
   </section>
 </main>
-
-<dialog id="help">
-  <h2>How to play</h2>
-  <p>Every day there's a new 3×3 integer matrix <b>A</b>. It's singular, so some nonzero vector <b>x</b> gets sent to zero. Find one.</p>
-  <ul>
-    <li>Whole numbers only. Any nonzero multiple of the answer counts: <code>(1,2,1)</code> and <code>(-3,-6,-3)</code> are the same guess.</li>
-    <li><b>Complex days</b> (marked ℂ): the matrix is <b>B − λI</b> for a hidden complex eigenvalue λ, so complex numbers only appear on the diagonal and you're after the eigenvector. Type entries like <code>2-i</code>, <code>3i</code>, <code>-1+2i</code> (<code>j</code> works too). Complex multiples count too.</li>
-    <li>The null space is always a single line (rank 2).</li>
-    <li>The answer's entries are between −4 and 4 (complex days: real and imaginary parts between −2 and 2), with at most one zero.</li>
-    <li>You get <b>one</b> guess. Pen and paper encouraged.</li>
-  </ul>
-  <p>After you guess, each row lights up green if it dotted to zero with your x.</p>
-  <form method="dialog"><button>Got it</button></form>
-</dialog>
 
 <footer>built by <a href="https://github.com/DeanMenkis" target="_blank" rel="noopener">Dean Menkis</a></footer>
 
@@ -215,13 +196,12 @@
     setTimeout(() => $('toast').classList.remove('show'), 1600);
   }
 
-  $('helpBtn').onclick = () => $('help').showModal();
+  if (P.complex) $('hint').innerHTML = '<br>Complex day: type entries like <b>2-i</b> or <b>3i</b>.';
 
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (saved) show(saved.x, saved.win);
   else {
-    if (!localStorage.getItem(STATS)) $('help').showModal();
     inputs[0].focus();
   }
 </script>

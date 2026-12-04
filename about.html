@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — Nulldle</title>
+<meta name="description" content="One 3×3 matrix a day. Find a vector in its null space. One guess.">
+<meta name="theme-color" content="#ffb347">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nulldle">
+<meta property="og:title" content="About Nulldle">
+<meta property="og:description" content="One 3×3 matrix a day. Find a vector in its null space. One guess.">
+<meta property="og:url" content="https://deanmenkis.github.io/nulldle/about.html">
+<meta property="og:image" content="https://deanmenkis.github.io/nulldle/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>∅</text></svg>">
+<style>
+  :root { --bg:#0b0b0c; --fg:#ececec; --dim:#8a8a8f; --line:#26262a; --acc:#ffb347; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:#c9c9cd; font:16px/1.6 ui-sans-serif, system-ui, -apple-system, sans-serif; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+  main { width:100%; max-width:520px; padding:24px 20px 48px; }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; }
+  .back:hover { color:var(--acc); }
+  h1 { margin:18px 0 4px; font:700 34px/1.1 ui-serif, Georgia, serif; color:var(--fg); }
+  h1 span { color:var(--acc); }
+  h2 { margin:0 0 6px; font:700 19px ui-serif, Georgia, serif; color:var(--fg); }
+  section { padding:20px 0; border-top:1px solid var(--line); }
+  section:first-of-type { border-top:none; padding-top:8px; }
+  p { margin:8px 0; }
+  ul { margin:8px 0; padding-left:20px; }
+  li { margin:4px 0; }
+  b { color:var(--fg); font-weight:600; }
+  code { font:14px ui-monospace, Menlo, monospace; color:var(--fg); }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← back to today's matrix</a>
+  <h1>Null<span>dle</span></h1>
+
+  <section>
+    <p>A daily linear algebra puzzle. Every day there's one 3×3 matrix <b>A</b>. Find a nonzero vector <b>x</b> with <b>A x = 0</b>. You get one guess.</p>
+  </section>
+
+  <section>
+    <h2>Why</h2>
+    <p>I kept getting null spaces wrong in my differential equations class, so I built something that makes me find one every day.</p>
+  </section>
+
+  <section>
+    <h2>Real days</h2>
+    <ul>
+      <li>The matrix has whole-number entries from −9 to 9 and rank exactly 2, so the null space is a single line.</li>
+      <li>Any nonzero multiple of the answer counts: <code>(1, 2, 1)</code> and <code>(−3, −6, −3)</code> are the same guess.</li>
+      <li>The answer's entries are between −4 and 4, with at most one zero.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Complex days <span style="color:var(--acc)">ℂ</span></h2>
+    <ul>
+      <li>About three days in ten, the matrix is <b>B − λI</b>, where B is a whole-number matrix and λ is one of its complex eigenvalues.</li>
+      <li>Complex numbers only show up on the diagonal. Your answer is the eigenvector for λ.</li>
+      <li>Type entries like <code>2-i</code>, <code>3i</code> or <code>-1+2i</code> (<code>j</code> works too). Any complex multiple counts.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>After you guess</h2>
+    <p>Each row turns green if it multiplies with your <b>x</b> to zero, and red if it doesn't. Then you see the real answer. Share your result without spoiling it, and come back tomorrow for a new matrix.</p>
+  </section>
+
+  <section>
+    <p>Inspired by <a href="https://www.nytimes.com/games/wordle/" target="_blank" rel="noopener">Wordle</a>.</p>
+    <p>Built by <a href="https://github.com/DeanMenkis" target="_blank" rel="noopener">Dean Menkis</a>. Source on <a href="https://github.com/DeanMenkis/nulldle" target="_blank" rel="noopener">GitHub</a>.</p>
+  </section>
+</main>
+</body>
+</html>
