@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nulldle — daily null space</title>
 <meta name="description" content="One 3×3 matrix a day. Find a vector in its null space. One guess.">
+<meta name="theme-color" content="#ffb347">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nulldle">
+<meta property="og:title" content="Nulldle — daily null space">
+<meta property="og:description" content="One 3×3 matrix a day. Find a vector in its null space. One guess.">
+<meta property="og:url" content="https://deanmenkis.github.io/nulldle/">
+<meta property="og:image" content="https://deanmenkis.github.io/nulldle/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nulldle: a 3×3 matrix times an unknown vector equals zero">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://deanmenkis.github.io/nulldle/og.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>∅</text></svg>">
 <style>
   :root { --bg:#0b0b0c; --fg:#ececec; --dim:#8a8a8f; --line:#26262a; --card:#141416; --acc:#ffb347; --ok:#4ade80; --bad:#f87171; }
@@ -56,6 +68,9 @@
   dialog p, dialog li { color:#c9c9cd; font-size:15px; }
   dialog ul { padding-left:18px; }
   dialog button { margin-top:6px; background:var(--acc); color:#111; border:none; border-radius:999px; padding:8px 22px; font-weight:600; cursor:pointer; }
+  footer { margin-top:auto; padding:24px 20px 28px; font-size:13px; color:var(--dim); }
+  footer a { color:var(--dim); text-decoration:none; border-bottom:1px solid var(--line); }
+  footer a:hover { color:var(--acc); border-color:var(--acc); }
   .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:var(--fg); color:#111; padding:8px 16px; border-radius:8px; font-weight:600; opacity:0; transition:opacity .2s; pointer-events:none; }
   .toast.show { opacity:1; }
 </style>
@@ -105,6 +120,8 @@
   <p>After you guess, each row lights up green if it dotted to zero with your x.</p>
   <form method="dialog"><button>Got it</button></form>
 </dialog>
+
+<footer>built by <a href="https://github.com/DeanMenkis" target="_blank" rel="noopener">Dean Menkis</a></footer>
 
 <div class="toast" id="toast"></div>
 
