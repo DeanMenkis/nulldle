@@ -24,9 +24,10 @@
   .br::before, .br::after { content:""; position:absolute; top:0; bottom:0; width:8px; border:2px solid var(--fg); }
   .br::before { left:0; border-right:none; }
   .br::after { right:0; border-left:none; }
-  .mat { display:grid; grid-template-columns:repeat(3, 2.6em); }
+  .mat { display:grid; grid-template-columns:repeat(3, minmax(2.6em, auto)); column-gap:.9em; }
   .mat div, .vec div { height:2em; display:flex; align-items:center; justify-content:flex-end; padding-right:.2em; }
-  .vec { display:grid; grid-template-columns:3.4em; }
+  .vec { display:grid; grid-template-columns:minmax(4.2em, auto); }
+  .tag { color:var(--acc); }
   .vec input { width:100%; height:1.7em; margin:.15em 0; background:var(--card); border:1px solid var(--line); border-radius:6px; color:var(--fg); font:inherit; text-align:center; outline:none; -moz-appearance:textfield; }
   .vec input::-webkit-inner-spin-button { -webkit-appearance:none; }
   .vec input:focus { border-color:var(--acc); }
@@ -71,9 +72,9 @@
   <div class="eq">
     <div class="br mat" id="mat"></div>
     <div class="br vec" id="vec">
-      <input inputmode="numeric" aria-label="x1">
-      <input inputmode="numeric" aria-label="x2">
-      <input inputmode="numeric" aria-label="x3">
+      <input inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="x1">
+      <input inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="x2">
+      <input inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="x3">
     </div>
     <span class="op">=</span>
     <div class="br vec" id="out"><div>0</div><div>0</div><div>0</div></div>
@@ -96,8 +97,9 @@
   <p>Every day there's a new 3×3 integer matrix <b>A</b>. It's singular, so some nonzero vector <b>x</b> gets sent to zero. Find one.</p>
   <ul>
     <li>Whole numbers only. Any nonzero multiple of the answer counts: <code>(1,2,1)</code> and <code>(-3,-6,-3)</code> are the same guess.</li>
+    <li><b>Complex days</b> (marked ℂ): the matrix is <b>B − λI</b> for a hidden complex eigenvalue λ, so complex numbers only appear on the diagonal and you're after the eigenvector. Type entries like <code>2-i</code>, <code>3i</code>, <code>-1+2i</code>. Complex multiples count too.</li>
     <li>The null space is always a single line (rank 2).</li>
-    <li>The answer's entries are between −4 and 4, with at most one zero.</li>
+    <li>The answer's entries are between −4 and 4 (complex days: real and imaginary parts between −2 and 2), with at most one zero.</li>
     <li>You get <b>one</b> guess. Pen and paper encouraged.</li>
   </ul>
   <p>After you guess, each row lights up green if it dotted to zero with your x.</p>
@@ -108,24 +110,24 @@
 
 <script src="puzzle.js"></script>
 <script>
-  const { dayNumber, puzzle, check, isZero } = Nulldle;
+  const { dayNumber, puzzle, check, isZero, parse: parseZ, format: fmt } = Nulldle;
   const day = dayNumber();
   const P = puzzle(day);
   const $ = (id) => document.getElementById(id);
   const inputs = [...document.querySelectorAll('#vec input')];
-  const KEY = 'nulldle-' + day, STATS = 'nulldle-stats';
+  const KEY = 'nulldle2-' + day, STATS = 'nulldle-stats';
 
-  $('num').textContent = '#' + day;
-  const fmt = (n) => (n < 0 ? '−' + -n : String(n));
+  $('num').innerHTML = '#' + day + (P.complex ? ' <span class="tag" title="complex day">· ℂ</span>' : '');
+  const cz = (z) => z[0] === 0 && z[1] === 0;
   $('mat').innerHTML = P.matrix.flat().map((n) => `<div>${fmt(n)}</div>`).join('');
 
-  const parse = () => inputs.map((i) => i.value.trim().replace('−', '-'));
-  const valid = (v) => v.every((s) => /^-?\d{1,4}$/.test(s));
+  const parse = () => inputs.map((i) => parseZ(i.value));
+  const valid = (v) => v.every(Boolean);
 
   function update() {
     const v = parse();
     const ok = valid(v);
-    const x = ok ? v.map(Number) : null;
+    const x = ok ? v : null;
     const zero = ok && isZero(x);
     $('submit').disabled = !ok || zero;
     $('warn').textContent = zero ? 'That one is too easy — x must be nonzero.' : '';
@@ -142,8 +144,8 @@
   }
 
   function submit() {
-    const x = parse().map(Number);
-    const win = check(P.matrix, x).every((n) => n === 0);
+    const x = parse();
+    const win = check(P.matrix, x).every(cz);
     const s = Object.assign({ played: 0, wins: 0, streak: 0, best: 0, last: 0 }, loadStats());
     s.played++;
     if (win) { s.wins++; s.streak = s.last === day - 1 ? s.streak + 1 : 1; s.best = Math.max(s.best, s.streak); }
@@ -160,11 +162,12 @@
     $('submit').style.display = 'none';
     $('warn').textContent = '';
     const out = check(P.matrix, x);
-    $('out').innerHTML = out.map((n) => `<div class="${n === 0 ? 'row-ok' : 'row-bad'}">${fmt(n)}</div>`).join('');
-    [...$('mat').children].forEach((c, i) => c.classList.add(out[Math.floor(i / 3)] === 0 ? 'row-ok' : 'row-bad'));
+    $('out').innerHTML = out.map((n) => `<div class="${cz(n) ? 'row-ok' : 'row-bad'}">${fmt(n)}</div>`).join('');
+    [...$('mat').children].forEach((c, i) => c.classList.add(cz(out[Math.floor(i / 3)]) ? 'row-ok' : 'row-bad'));
 
     $('verdict').textContent = win ? 'In the kernel.' : 'Not quite.';
-    $('answerLine').innerHTML = `Null space: <code>t · (${P.answer.map(fmt).join(', ')})</code>`;
+    $('answerLine').innerHTML = `Null space: <code>t · (${P.answer.map(fmt).join(', ')})</code>` +
+      (P.complex ? `<br>the eigenvector of B for <code>λ = ${fmt(P.lambda)}</code>, t ∈ ℂ` : '');
     const s = Object.assign({ played: 0, wins: 0, streak: 0, best: 0 }, loadStats());
     const pct = s.played ? Math.round((100 * s.wins) / s.played) : 0;
     $('stats').innerHTML = [['Played', s.played], ['Win %', pct], ['Streak', s.streak], ['Best', s.best]]
@@ -172,7 +175,7 @@
     $('result').classList.add('show');
 
     $('share').onclick = async () => {
-      const text = `Nulldle #${day} ${win ? '✅' : '❌'}\n${out.map((n) => (n === 0 ? '🟩' : '🟥')).join('')}\n${location.origin + location.pathname}`;
+      const text = `Nulldle #${day}${P.complex ? ' ℂ' : ''} ${win ? '✅' : '❌'}\n${out.map((n) => (cz(n) ? '🟩' : '🟥')).join('')}\n${location.origin + location.pathname}`;
       try {
         if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ text });
         else { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); }
