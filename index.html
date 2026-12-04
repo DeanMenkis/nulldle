@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nulldle — daily null space</title>
+<meta name="description" content="One 3×3 matrix a day. Find a vector in its null space. One guess.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>∅</text></svg>">
+<style>
+  :root { --bg:#0b0b0c; --fg:#ececec; --dim:#8a8a8f; --line:#26262a; --card:#141416; --acc:#ffb347; --ok:#4ade80; --bad:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+  header { width:100%; max-width:520px; display:flex; justify-content:space-between; align-items:center; padding:20px 20px 0; }
+  h1 { margin:0; font:700 28px/1 ui-serif, Georgia, serif; letter-spacing:.5px; }
+  h1 span { color:var(--acc); }
+  .num { color:var(--dim); font:14px ui-monospace, monospace; }
+  header button { background:none; border:1px solid var(--line); color:var(--fg); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px; }
+  main { width:100%; max-width:520px; padding:28px 20px 40px; display:flex; flex-direction:column; align-items:center; gap:22px; }
+  .prompt { color:var(--dim); text-align:center; margin:0; }
+  .prompt b { color:var(--fg); font-weight:600; }
+
+  .eq { display:flex; align-items:center; gap:10px; font:20px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .br { position:relative; padding:6px 12px; }
+  .br::before, .br::after { content:""; position:absolute; top:0; bottom:0; width:8px; border:2px solid var(--fg); }
+  .br::before { left:0; border-right:none; }
+  .br::after { right:0; border-left:none; }
+  .mat { display:grid; grid-template-columns:repeat(3, 2.6em); }
+  .mat div, .vec div { height:2em; display:flex; align-items:center; justify-content:flex-end; padding-right:.2em; }
+  .vec { display:grid; grid-template-columns:3.4em; }
+  .vec input { width:100%; height:1.7em; margin:.15em 0; background:var(--card); border:1px solid var(--line); border-radius:6px; color:var(--fg); font:inherit; text-align:center; outline:none; -moz-appearance:textfield; }
+  .vec input::-webkit-inner-spin-button { -webkit-appearance:none; }
+  .vec input:focus { border-color:var(--acc); }
+  .vec input:disabled { opacity:1; color:var(--fg); }
+  .row-ok { color:var(--ok); } .row-bad { color:var(--bad); }
+  .op { color:var(--dim); }
+
+  .submit { background:var(--acc); color:#111; border:none; border-radius:999px; padding:12px 34px; font:600 16px inherit; cursor:pointer; }
+  .submit:disabled { opacity:.35; cursor:default; }
+  .warn { color:var(--dim); font-size:13px; min-height:1.2em; margin:-10px 0 0; text-align:center; }
+
+  .result { display:none; width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; text-align:center; }
+  .result.show { display:block; }
+  .result h2 { margin:0 0 6px; font:700 22px ui-serif, Georgia, serif; }
+  .result p { margin:6px 0; color:var(--dim); }
+  .result code { color:var(--fg); font-size:15px; }
+  .stats { display:flex; justify-content:center; gap:22px; margin:16px 0; }
+  .stats div { display:flex; flex-direction:column; font-size:12px; color:var(--dim); }
+  .stats b { font-size:24px; color:var(--fg); font-weight:600; }
+  .share { background:none; border:1px solid var(--acc); color:var(--acc); border-radius:999px; padding:9px 24px; font:600 15px inherit; cursor:pointer; }
+  .next { font:13px ui-monospace, monospace; color:var(--dim); margin-top:12px; }
+
+  dialog { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:14px; max-width:420px; padding:22px 24px; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  dialog h2 { margin:0 0 8px; font:700 22px ui-serif, Georgia, serif; }
+  dialog p, dialog li { color:#c9c9cd; font-size:15px; }
+  dialog ul { padding-left:18px; }
+  dialog button { margin-top:6px; background:var(--acc); color:#111; border:none; border-radius:999px; padding:8px 22px; font-weight:600; cursor:pointer; }
+  .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:var(--fg); color:#111; padding:8px 16px; border-radius:8px; font-weight:600; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Null<span>dle</span></h1><div class="num" id="num"></div></div>
+  <button id="helpBtn" aria-label="How to play">?</button>
+</header>
+
+<main>
+  <p class="prompt">Find a nonzero <b>x</b> with <b>A x = 0</b>. One guess.</p>
+
+  <div class="eq">
+    <div class="br mat" id="mat"></div>
+    <div class="br vec" id="vec">
+      <input inputmode="numeric" aria-label="x1">
+      <input inputmode="numeric" aria-label="x2">
+      <input inputmode="numeric" aria-label="x3">
+    </div>
+    <span class="op">=</span>
+    <div class="br vec" id="out"><div>0</div><div>0</div><div>0</div></div>
+  </div>
+
+  <p class="warn" id="warn"></p>
+  <button class="submit" id="submit" disabled>Lock it in</button>
+
+  <section class="result" id="result">
+    <h2 id="verdict"></h2>
+    <p id="answerLine"></p>
+    <div class="stats" id="stats"></div>
+    <button class="share" id="share">Share</button>
+    <div class="next" id="next"></div>
+  </section>
+</main>
+
+<dialog id="help">
+  <h2>How to play</h2>
+  <p>Every day there's a new 3×3 integer matrix <b>A</b>. It's singular, so some nonzero vector <b>x</b> gets sent to zero. Find one.</p>
+  <ul>
+    <li>Whole numbers only. Any nonzero multiple of the answer counts: <code>(1,2,1)</code> and <code>(-3,-6,-3)</code> are the same guess.</li>
+    <li>The null space is always a single line (rank 2).</li>
+    <li>The answer's entries are between −4 and 4, with at most one zero.</li>
+    <li>You get <b>one</b> guess. Pen and paper encouraged.</li>
+  </ul>
+  <p>After you guess, each row lights up green if it dotted to zero with your x.</p>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="puzzle.js"></script>
+<script>
+  const { dayNumber, puzzle, check, isZero } = Nulldle;
+  const day = dayNumber();
+  const P = puzzle(day);
+  const $ = (id) => document.getElementById(id);
+  const inputs = [...document.querySelectorAll('#vec input')];
+  const KEY = 'nulldle-' + day, STATS = 'nulldle-stats';
+
+  $('num').textContent = '#' + day;
+  const fmt = (n) => (n < 0 ? '−' + -n : String(n));
+  $('mat').innerHTML = P.matrix.flat().map((n) => `<div>${fmt(n)}</div>`).join('');
+
+  const parse = () => inputs.map((i) => i.value.trim().replace('−', '-'));
+  const valid = (v) => v.every((s) => /^-?\d{1,4}$/.test(s));
+
+  function update() {
+    const v = parse();
+    const ok = valid(v);
+    const x = ok ? v.map(Number) : null;
+    const zero = ok && isZero(x);
+    $('submit').disabled = !ok || zero;
+    $('warn').textContent = zero ? 'That one is too easy — x must be nonzero.' : '';
+  }
+  inputs.forEach((inp, i) => {
+    inp.addEventListener('input', update);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { if (!$('submit').disabled) submit(); else if (inputs[i + 1]) inputs[i + 1].focus(); }
+    });
+  });
+
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STATS)) || {}; } catch { return {}; }
+  }
+
+  function submit() {
+    const x = parse().map(Number);
+    const win = check(P.matrix, x).every((n) => n === 0);
+    const s = Object.assign({ played: 0, wins: 0, streak: 0, best: 0, last: 0 }, loadStats());
+    s.played++;
+    if (win) { s.wins++; s.streak = s.last === day - 1 ? s.streak + 1 : 1; s.best = Math.max(s.best, s.streak); }
+    else s.streak = 0;
+    s.last = day;
+    localStorage.setItem(STATS, JSON.stringify(s));
+    localStorage.setItem(KEY, JSON.stringify({ x, win }));
+    show(x, win);
+  }
+  $('submit').addEventListener('click', submit);
+
+  function show(x, win) {
+    inputs.forEach((inp, i) => { inp.value = fmt(x[i]); inp.disabled = true; });
+    $('submit').style.display = 'none';
+    $('warn').textContent = '';
+    const out = check(P.matrix, x);
+    $('out').innerHTML = out.map((n) => `<div class="${n === 0 ? 'row-ok' : 'row-bad'}">${fmt(n)}</div>`).join('');
+    [...$('mat').children].forEach((c, i) => c.classList.add(out[Math.floor(i / 3)] === 0 ? 'row-ok' : 'row-bad'));
+
+    $('verdict').textContent = win ? 'In the kernel.' : 'Not quite.';
+    $('answerLine').innerHTML = `Null space: <code>t · (${P.answer.map(fmt).join(', ')})</code>`;
+    const s = Object.assign({ played: 0, wins: 0, streak: 0, best: 0 }, loadStats());
+    const pct = s.played ? Math.round((100 * s.wins) / s.played) : 0;
+    $('stats').innerHTML = [['Played', s.played], ['Win %', pct], ['Streak', s.streak], ['Best', s.best]]
+      .map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
+    $('result').classList.add('show');
+
+    $('share').onclick = async () => {
+      const text = `Nulldle #${day} ${win ? '✅' : '❌'}\n${out.map((n) => (n === 0 ? '🟩' : '🟥')).join('')}\n${location.origin + location.pathname}`;
+      try {
+        if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ text });
+        else { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); }
+      } catch {}
+    };
+    tick(); setInterval(tick, 1000);
+  }
+
+  function tick() {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const ms = next - now;
+    const p = (n) => String(n).padStart(2, '0');
+    $('next').textContent = `Next matrix in ${p(Math.floor(ms / 3.6e6))}:${p(Math.floor(ms / 6e4) % 60)}:${p(Math.floor(ms / 1000) % 60)}`;
+    if (ms < 1000) setTimeout(() => location.reload(), ms + 50);
+  }
+
+  function toast(msg) {
+    $('toast').textContent = msg; $('toast').classList.add('show');
+    setTimeout(() => $('toast').classList.remove('show'), 1600);
+  }
+
+  $('helpBtn').onclick = () => $('help').showModal();
+
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (saved) show(saved.x, saved.win);
+  else {
+    if (!localStorage.getItem(STATS)) $('help').showModal();
+    inputs[0].focus();
+  }
+</script>
+</body>
+</html>
